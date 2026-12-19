@@ -1,5 +1,6 @@
 <div align="center">
-  <img src="apps/desktop/public/logo.png" alt="Omnis logo" width="112" />
+  <img src="./docs/logo.png" alt="Omnis logo" width="112" />
+
   <h1>Omnis</h1>
   <p><em>An AI-native desktop office suite for Documents, Presentations, Omnis Arithmos Spreadsheets, and PDFs.</em></p>
 
