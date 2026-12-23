@@ -14,7 +14,7 @@
 
   <p>
     <a href="#features">Features</a> ·
-    <a href="#architecture">Architecture</a> ·
+    <a href="#privacy--security-architecture">Privacy &amp; Security</a> ·
     <a href="#download--install">Download &amp; Install</a> ·
     <a href="#user-guide">User Guide</a> ·
     <a href="#shortcuts">Shortcuts</a>
@@ -84,57 +84,51 @@ Screenshots live in [`docs/screenshots/`](docs/screenshots/). Drop in the four c
 
 See [`docs/screenshots/README.md`](docs/screenshots/README.md) for capture guidance and a ready-to-use image grid.
 
-## Architecture
+## Privacy & Security Architecture
 
-Omnis is a pnpm + Turborepo monorepo. The desktop application lives in `apps/desktop/`; shared workspace packages live under `packages/`. There is no root-level `electron/` or `src/` directory.
+Omnis is built local-first: it works without an account, and nothing leaves your computer unless you turn on a feature that needs the internet.
 
-```text
-omnis/
-├── apps/
-│   └── desktop/
-│       ├── electron/              # Main process, preload bridge, AI, dictation, PDF export
-│       ├── src/                   # React renderer: App, viewers, ribbons, hooks, utils
-│       ├── public/                # Logo and static assets
-│       ├── build/                 # App icons used by electron-builder
-│       ├── dist/                  # Generated renderer build
-│       ├── dist-electron/         # Generated main/preload build
-│       ├── package.json           # Desktop scripts and dependencies
-│       ├── README.md              # Desktop guide
-│       └── BUILD_INSTRUCTIONS.md  # Release packaging and troubleshooting
-├── packages/
-│   ├── core/                      # Shared core package
-│   ├── ui/                        # Shared React UI package
-│   ├── eslint-config/             # Shared ESLint configuration
-│   └── typescript-config/         # Shared TypeScript configuration
-├── docs/
-│   ├── README.md                  # Documentation index
-│   ├── ARCHITECTURE.md            # Process model, IPC, AI vault, state, zoom
-│   ├── USER_GUIDE.md              # Task-oriented guide
-│   ├── KEYBOARD_SHORTCUTS.md      # Shortcut reference by workspace
-│   └── screenshots/               # Drop-in product screenshots
-├── CHANGELOG.md                   # Release highlights
-├── CONTRIBUTING.md                # Setup, conventions, PR guidelines
-├── .github/workflows/             # CI and tagged Linux releases
-├── package.json                   # Workspace scripts
-├── pnpm-workspace.yaml
-└── turbo.json
-```
+### Your files stay on your device
+
+- Files open from and save to the folders you choose. There is no Omnis cloud, sync service, or sign-in.
+- Saves are atomic: Omnis writes a complete copy first and then swaps it in, so a crash or power cut mid-save can't leave a half-written file.
+- Unsaved-work recovery snapshots are kept locally on your computer.
+- File content goes to an AI provider only when you run an AI action in **Cloud** mode, and only to the provider you picked. Large files are trimmed to a capped excerpt first. In **Offline** mode, AI runs through a local Ollama server on your own machine.
+
+### API keys are encrypted by your operating system
+
+- Keys in the Multi-Key AI Vault are encrypted with Electron `safeStorage`. That uses your operating system's keychain: Windows DPAPI on Windows, and the Secret Service keyring (such as GNOME Keyring or KWallet) on Linux.
+- Keys are stored and used only by Omnis's background process. The editing window only ever sees masked previews such as `sk-…1234`.
+- If your Linux desktop has no keyring available, keys are kept in a private settings file that only your user account can read. They aren't encrypted in that case, so installing a keyring is recommended.
+
+### Dictation can run fully offline
+
+- **Offline** dictation transcribes your voice with a Whisper speech model on your own computer. The model downloads once on first use and is then cached locally, so later dictation works with no internet connection and your audio never leaves your machine.
+- **Cloud** dictation is optional. It sends the recorded audio to the transcription provider you chose (OpenAI, OpenRouter, or Gemini).
+
+### Anonymous usage statistics (optional)
+
+- Omnis sends a few anonymous usage events through [Aptabase](https://aptabase.com), a privacy-focused analytics service. The events record when the app starts (with app version, OS, and processor type), which kind of workspace was opened, that a template was used, and whether an AI action ran in Cloud or Offline mode.
+- The events never include file names, paths, contents, AI prompts, API keys, or personal information.
+- Statistics are on by default. Turn them off anytime under **Settings → Workspace → Privacy & Diagnostics**.
+
+### Hardened by design
+
+- The editing window runs in Chromium's sandbox with a strict Content-Security-Policy and no direct access to your system.
+- It can talk to the rest of the app only through a short, fixed list of allowed actions. The background process approves every file it reads or writes.
+- Documents and imported web content are cleaned before display, so embedded scripts can't run.
+- Network use is limited to features you use: cloud AI or dictation, **Data → From Web** imports, update checks against this repository's releases, and the optional statistics.
+
+### Built with
 
 | Layer | Technology |
 | :--- | :--- |
 | Desktop shell | Electron 39 |
 | UI | React 19 + TypeScript 5.9 |
-| Build | Vite 7 + Turborepo 2.6 |
 | Styling | Tailwind CSS 4 + OverlayScrollbars |
 | Documents | Mammoth, html-to-docx, PptxGenJS, SheetJS, pdf-lib, pdf.js |
 | AI and dictation | `@xenova/transformers`, ONNX Runtime, Whisper |
 | Packaging & updates | electron-builder 24 (Linux AppImage/`.deb`, Windows NSIS) + electron-updater |
-| Workspace | pnpm 9 |
-
-- `electron/main.ts` owns window lifecycle, file dialogs and I/O, export, and AI/transcription IPC; `electron/updaterService.ts` owns electron-updater background/manual update checks.
-- `electron/preload.ts` exposes narrow `window.ipcRenderer`, `window.omnisAi`, `window.omnisApp`, and `window.omnisTelemetry` bridges with `contextIsolation` enabled and `nodeIntegration` disabled.
-- `src/App.tsx` orchestrates tabs, ribbons, workspace state, AI calls, dictation insertion, save, and export flows.
-- Viewers in `src/components/` render documents, presentations, spreadsheets, text, Markdown, and PDFs; `src/utils/` holds parsers, AI helpers, zoom, defaults, and session recovery.
 
 ## Download & Install
 
