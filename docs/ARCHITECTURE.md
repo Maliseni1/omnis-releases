@@ -102,19 +102,22 @@ The support and privacy bridges keep diagnostics and telemetry state narrow:
 | `omnisApp.notifyReadyForOpenFiles()` | `app:rendererReadyForFiles` | Tells the main process to flush queued launch files after the renderer mounts |
 | `omnisTelemetry.getState()` | `telemetry:getState` | Returns `{ enabled }` only; the install ID never crosses the bridge |
 | `omnisTelemetry.setEnabled(enabled)` | `telemetry:setEnabled` | Persists the opt-out toggle in `userData/telemetry.json` |
+| `omnisUpdater.getState()`, `check()`, `download()`, `install()` | `updater:getState`, `updater:check`, `updater:download`, `updater:install` | Returns update status and drives manual check/download/install (`quitAndInstall(false, true)`) |
+| `omnisUpdater.onStatus/onUpdateAvailable/onDownloadProgress/onUpdateDownloaded/onError` | `updater:status`, `update-available`, `update-not-available`, `download-progress`, `update-downloaded`, `error` (events) | Subscribes the renderer to the update lifecycle |
 
 ### IPC channels by area
 
 | Area | Channels |
 | :--- | :--- |
 | App lifecycle & system | `app:openExternal`, `app:getDiagnostics`, `app:getSupportInfo`, `app:checkUpdate`, `app:print`, `app:confirmClose`, `app:cancelClose`, `app:rendererReadyForFiles`, `shell:showItemInFolder` |
-| Telemetry | `telemetry:getState`, `telemetry:setEnabled` |
+| Telemetry | `telemetry:getState`, `telemetry:setEnabled`, `telemetry:track` |
+| Updates | `updater:getState`, `updater:check`, `updater:download`, `updater:install` |
 | Dialogs | `dialog:openFile`, `dialog:saveFile`, `dialog:openDirectory` |
 | Files | `file:readFile`, `file:saveFile`, `fs:listDirectory`, `fs:delete`, `fs:rename` |
 | Export & print | `export:saveFile`, `export:printToPdf` |
 | AI & vault | `ai:getStatus`, `ai:saveKey`, `ai:testKey`, `ai:clearKey`, `ai:chat`, `ai:stream`, `ai:generate`, `ai:settings:get/save/test`, `ai:vault:rename/delete/setPrimary/move`, `ai:ollama:status/pull`, `ai:models:list/download`, `ai:transcribeCloud` |
 | Dictation | `ai:transcribeAudio` |
-| Main → renderer events | `app:confirm-close`, `app:open-file`, `ai:stream:chunk`, `ai:ollama:pullProgress`, `main-process-message` |
+| Main → renderer events | `app:confirm-close`, `app:open-file`, `ai:stream:chunk`, `ai:ollama:pullProgress`, `main-process-message`, `updater:status`, `update-available`, `update-not-available`, `download-progress`, `update-downloaded`, `error` |
 
 ## Renderer workspaces
 
@@ -122,12 +125,16 @@ The support and privacy bridges keep diagnostics and telemetry state narrow:
 
 | Workspace | Files | Ribbon tabs | Default tab |
 | :--- | :--- | :--- | :--- |
-| Document | DOCX, HTML | File, Home, Insert, Layout, View, AI | Home |
+| Document | DOCX, HTML | File, Home, Insert, Draw, Design, Layout, References, Review, View, AI | Home |
 | Presentation | PPTX | File, Home, Insert, Design, View, AI | Home |
-| Spreadsheet (Omnis Arithmos) | XLSX, XLS, CSV | File, Home, Insert, Data, View, AI | Home |
+| Spreadsheet (Omnis Arithmos) | XLSX, XLS, CSV | File, Home, Insert, Formulas, Data, Review, View, AI | Home |
 | PDF | PDF | File, View, Annotate | View |
 | Plain text | TXT and other text | File, Edit, View | Edit |
 | Markdown | MD | File, Edit, View | Edit |
+
+Omnis Arithmos keeps references consistent across structural edits. `insertRowInSheet` / `deleteRowInSheet` (and the column variants) in `spreadsheetLayout.ts` shift the edited sheet's cells, objects and formulas; `applyStructureChangeToWorkbook` then applies the same `StructureChange` to every other sheet's cross-sheet formulas and to the workbook's defined names, and `renameSheetInWorkbook` rewrites sheet-qualified references (`=Sheet1!A1`) and names when a sheet is renamed. Both build on the token-based helpers in `spreadsheetFormulaEngine.ts`, so string literals are never touched.
+
+New comments and replies are signed with the user's display name (`src/utils/userName.ts`, `localStorage` key `omnis-user-name`, falling back to “You”), which also defaults the Document Info author and the exported author metadata.
 
 Viewers are separated by format: `DocxViewer` for rich HTML documents, `PresentationViewer` for slide JSON, `SpreadsheetViewer` for workbook JSON, `PdfViewer` for PDFs, `TextViewer` for text, and an image viewer for PNG/JPEG/WebP/SVG. Only the active tab is mounted at full fidelity; lazy loading keeps the initial bundle smaller.
 
@@ -296,7 +303,16 @@ A single capture-phase `keydown` handler in `App.tsx` routes zoom actions to the
 
 ## Help & Support and optional telemetry
 
-`src/components/SupportModal.tsx` renders the in-app **Help & Support** dialog, opened from the `?` sidebar button above Settings or **File → Help & Support**. It has two tabs: **Quick Start** (workspace essentials, Omnis AI setup, and verified Omnis Arithmos formulas) and **Keyboard Shortcuts** (bindings that exist in this release). Below the tabs is an interactive **Feedback & Bug Report** composer with a category selector (**Bug Report**, **Feature Request**, **General Feedback**), a message textarea, and a read-only diagnostics summary. `src/utils/supportDiagnostics.ts` formats the diagnostics block, builds `mailto:` links (`maliseni@chizalabs.com`, subject `[Omnis Feedback - <Category>]`), formats the complete clipboard report, and reads support configuration through `omnisApp.getSupportInfo()`. Email, public support board, and copy-report actions use `app:openExternal` → `shell.openExternal` (which accepts `http:`, `https:`, and `mailto:`) or the clipboard helpers. Diagnostics contain only Omnis version, OS platform/architecture, active theme, AI mode, and Electron version.
+`src/components/SupportModal.tsx` renders the in-app **Help & Support** dialog, opened from the `?` sidebar button above Settings or **File → Help & Support**. It has two tabs: **Quick Start** (workspace essentials, Omnis AI setup, and verified Omnis Arithmos formulas) and **Keyboard Shortcuts** (bindings that exist in this release). Below the tabs are the shared **Updates & Version** controls (current version, **Check for Updates**, download progress, and **Restart & Install**) and an interactive **Feedback & Bug Report** composer with a category selector (**Bug Report**, **Feature Request**, **General Feedback**), a message textarea, and a read-only diagnostics summary. `src/utils/supportDiagnostics.ts` formats the diagnostics block, builds `mailto:` links (`maliseni@chizalabs.com`, subject `[Omnis Feedback - <Category>]`), formats the complete clipboard report, and reads support configuration through `omnisApp.getSupportInfo()`. Email, public support board, and copy-report actions use `app:openExternal` → `shell.openExternal` (which accepts `http:`, `https:`, and `mailto:`) or the clipboard helpers. Diagnostics contain only Omnis version, OS platform/architecture, active theme, AI mode, and Electron version.
+
+`electron/updaterService.ts` owns auto-updates through `electron-updater`:
+
+- `autoUpdater.setFeedURL({ provider: 'github', owner: 'Maliseni1', repo: 'omnis-releases' })`, `autoDownload = false`, and `autoInstallOnAppQuit = true`.
+- Unpackaged runs (`!app.isPackaged`) never call `checkForUpdates`; every update IPC returns the friendly `Development mode — updates disabled` status instead of throwing.
+- Packaged builds schedule an automatic background check 5 seconds after `app.whenReady()`. The background check auto-downloads an available update; the renderer shows a bottom-right **Restart & Update Now** / **Later** banner when `update-downloaded` fires.
+- Manual checks are available in **Settings → Workspace → Updates & Version** and **Help & Support**. The button reflects live states (`Checking...`, `Omnis is up to date`, `Update vX.X.X available — Download`, `Downloading (45%)...`, `Restart & Install`).
+- `update-available` forwards `{ version, releaseNotes, releaseDate }`, `download-progress` forwards `{ percent, transferred, total, bytesPerSecond }`, and `update-downloaded` forwards `{ version, releaseNotes, releaseDate }`; each transition also broadcasts `updater:status`.
+- `updater:install` marks the app close guard as confirmed and calls `autoUpdater.quitAndInstall(false, true)`.
 
 The support board URL is resolved in `electron/supportInfo.ts` from `OMNIS_SUPPORT_URL`, then `package.json` `bugs.url` (`https://github.com/Maliseni1/omnis-releases/issues`), then `https://github.com/Maliseni1/omnis-releases/issues/new` as a last-resort fallback; only `http:`/`https:` URLs are accepted.
 
@@ -305,6 +321,9 @@ The support board URL is resolved in `electron/supportInfo.ts` from `OMNIS_SUPPO
 - On first launch it creates `userData/telemetry.json` (mode `0600`) with a random UUID `installId`, `enabled: true`, schema version, and creation timestamp. The install ID stays in the main process and is never sent to the renderer.
 - **Settings → Workspace → Privacy & Diagnostics** renders the **Share anonymous usage & crash statistics** toggle. Changes call `telemetry:setEnabled` and persist to `telemetry.json`; disabling skips the ping entirely on the next launch.
 - After `app.whenReady()` creates the window, `sendLaunchPing()` runs fire-and-forget with a 5-second abort timeout (`timer.unref()`). Network/HTTP failures return quietly and never block or surface at startup. The launch window is already created before the ping starts.
+- The official `@aptabase/electron` SDK is initialized in `electron/main.ts` before the `ready` event with the built-in Omnis Aptabase project key, overridable via `APTABASE_APP_KEY` (or `OMNIS_APTABASE_APP_KEY`).
+- At startup, `app_started` is tracked with `{ version, platform, arch }` only when the toggle is enabled.
+- The renderer can call `telemetry:track` through the `omnisTelemetry.track` preload bridge. The handler allowlists `workspace_opened` (`{ type: 'docx' | 'pptx' | 'xlsx' | 'pdf' }`), `template_used`, and `ai_action_run` (`{ mode: 'cloud' | 'offline' }`), rejects unknown names or extra properties, and never forwards file names, contents, paths, or prompts. Disabled telemetry skips the SDK call entirely.
 - Configuration is environment-only:
   - `OMNIS_ANALYTICS_URL` alone: `POST` JSON `{ event: "app_launched", installId, version, platform, arch }` to that custom REST endpoint.
   - `OMNIS_ANALYTICS_URL` + `OMNIS_APTABASE_APP_KEY` (custom or self-hosted Aptabase): Aptabase ingest `POST <url>/api/v0/event` with the `App-Key` header and `{ timestamp, sessionId, eventName: "app_launched", systemProps, props: { installId, version, platform, arch } }`. A URL on an `aptabase` hostname requires the key, and an endpoint with no path gets `/api/v0/event`.
@@ -321,7 +340,4 @@ The support board URL is resolved in `electron/supportInfo.ts` from `OMNIS_SUPPO
 
 - [User Guide](USER_GUIDE.md)
 - [Keyboard Shortcuts](KEYBOARD_SHORTCUTS.md)
-- [Desktop README](../apps/desktop/README.md)
-- [Build & Release](../apps/desktop/BUILD_INSTRUCTIONS.md)
 - [Changelog](../CHANGELOG.md)
-- [Contributing](../CONTRIBUTING.md)

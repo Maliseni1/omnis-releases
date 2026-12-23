@@ -13,7 +13,7 @@ pnpm install
 pnpm --filter omnis-desktop dev
 ```
 
-Prefer a packaged Linux build? See [Build & Release](../apps/desktop/BUILD_INSTRUCTIONS.md) (`pnpm --filter omnis-desktop dist` builds Linux AppImage and Debian packages).
+Prefer a packaged Linux build? See Build & Release (`pnpm --filter omnis-desktop dist` builds Linux AppImage and Debian packages).
 
 When Omnis opens with no file, it shows the start experience with quick actions, recent files, featured templates, and the Template Gallery.
 
@@ -46,9 +46,9 @@ When Omnis opens with no file, it shows the start experience with quick actions,
 
 RTF and ODT files open through the document workspace as text-based documents.
 
-### PDF viewer
+### PDF Studio
 
-The PDF workspace provides page jumps (type a page number and press Enter, or Escape to revert), previous/next navigation, zoom presets and fit-width/fit-page controls, rotation, a document outline drawer, search, and an auto-hiding toolbar. PDF viewing and printing/export are supported; PDF annotation editing is not implemented in this release.
+The PDF workspace renders pages lazily as you scroll, so large files open quickly. An auto-hiding reading bar offers page jumps (type a page number and press Enter, or Escape to revert), previous/next navigation, zoom presets and fit-width/fit-page controls, and rotation, alongside a document outline drawer and text search. PDF viewing, printing, and export are supported; PDF annotation editing is not part of this release.
 
 ## Omnis AI in 30 seconds
 
@@ -115,14 +115,16 @@ Dictation supports spoken punctuation and layout commands. Examples: “period�
 
 ## Omnis Arithmos (spreadsheets)
 
-Omnis Arithmos is the spreadsheet workspace for `.xlsx`, `.xls`, and `.csv` files. It supports formulas, formatting, charts, conditional formatting, and data validation.
+Omnis Arithmos is the spreadsheet workspace for `.xlsx`, `.xls`, and `.csv` files. Its ribbon follows the familiar layout: **File | Home | Insert | Formulas | Data | Review | View | AI**.
 
 ### Formulas
 
-- Start a formula with `=`. The engine supports arithmetic (`+ - * /`), unary `+/-`, comparisons (`= <> < > <= >=`), cell references and ranges (`$` absolute references included), strings, numbers, and booleans.
-- Supported functions: `IF`, `SUM`, `AVERAGE` (alias `AVG`), `COUNT`, `MIN`, `MAX`.
-- Formula errors surface as `#REF!`, `#DIV/0!`, and `#ERROR!`.
-- By default the sheet recalculates automatically. If you turn off automatic recalculation (or want to force a refresh), press `F9` to recalculate manually.
+- Start a formula with `=`. The engine supports arithmetic (`+ - * / ^ %`), comparisons (`= <> < > <= >=`), text joining (`&`), cell references and ranges (`$` absolute references, whole columns `A:A` and rows `1:3`), cross-sheet references (`=Sheet2!B4`, `='Q1 Sales'!A1`), and defined names.
+- About 135 functions across financial (`PMT`, `NPV`, `IRR`), logical (`IF`, `IFS`, `SWITCH`, `IFERROR`), text (`TEXTJOIN`, `SUBSTITUTE`), date & time (`EDATE`, `DATEDIF`), lookup (`XLOOKUP`, `VLOOKUP`, `INDEX`/`MATCH`), math (`SUMIFS`, `SUMPRODUCT`, `SUBTOTAL`), statistical (`AVERAGEIFS`, `STDEV.S`, `MEDIAN`), and information categories. Start typing a name for autocomplete, or use **Formulas → Insert Function** (or the `fx` button) for argument help and a live result.
+- Errors surface as `#REF!`, `#DIV/0!`, `#VALUE!`, `#NAME?`, `#N/A`, and `#NUM!`; circular references are detected.
+- **References follow the cells.** Inserting or deleting rows and columns updates formulas on the sheet, formulas on other sheets that point at it, and defined names; references into deleted cells become `#REF!`. Renaming a sheet rewrites every `=OldName!A1` reference and name to the new sheet name.
+- **Formulas → Defined Names**: Name Manager, Define Name, Use in Formula, and Create from Selection. **Formula Auditing**: Trace Precedents/Dependents, Show Formulas (``Ctrl + ` ``), Error Checking, Evaluate Formula, and the Watch Window.
+- The sheet recalculates automatically. Switch **Calculation Options** to Manual, then press `F9` (Calculate Now) or `Shift + F9` (Calculate Sheet).
 
 ### Formats and editing
 
@@ -131,9 +133,13 @@ Omnis Arithmos is the spreadsheet workspace for `.xlsx`, `.xls`, and `.csv` file
 - Use the formula bar or type directly into a cell. Double-click or press `F2` to edit without replacing content.
 - Copy, cut, and paste selections with the standard shortcuts (`Ctrl/Cmd + C/X/V`).
 
-### Charts
+### Insert: charts, PivotTables, and objects
 
-Insert chart types include **Bar**, **Column**, **Line**, **Area**, and **Pie/Donut**, using the chart palettes (indigo, ocean, emerald, sunset, slate). Charts read from the current selection/range.
+- **Charts**: Column, Bar, Line, Area, Pie, Donut, Waterfall, Funnel, Scatter, Bubble, Radar, Treemap, and Combo, read from the current selection. **Recommended Charts** previews the best fits. Charts are draggable, resizable cards with data labels and custom series colors.
+- **PivotTables** (and Recommended PivotTables) with a fields drawer for Rows, Columns, Values (Sum, Count, Average, Min, Max), and Filters. Pivots stay live as the source changes.
+- **Sparklines** (Line, Column, Win/Loss), **Slicers**, and date **Timelines** for filtering.
+- Pictures, shapes, icons, SmartArt, text boxes, WordArt, signature lines, embedded objects, headers and footers, symbols, and an equation builder.
+- **Comments** are threaded, with replies, edit, resolve, and delete, and are signed with your display name (Settings → Workspace). Notes remain available alongside them.
 
 ### Conditional formatting
 
@@ -143,12 +149,12 @@ Rule types include cell value comparisons (greater than, less than, between, equ
 
 Validation types: **List of Items**, **Whole Number**, **Decimal**, **Date**, and **Text Length**. Operators include Any value, Between, Greater Than, Less Than, and Equal To. Each rule can carry input and error messages.
 
-### Sheet tools
+### Data, Review, and View
 
-- Freeze rows and columns; toggle gridlines and the formula bar.
-- Sort and filter, find and replace, insert and manage tables.
-- Add hyperlinks and cell notes.
-- Set page orientation, margins, print area, and print gridlines for PDF/print output.
+- **Data**: import From Text/CSV, From Web, or From Table/Range and manage them in **Queries & Connections** (Refresh All). Text to Columns, Flash Fill (`Ctrl + E`), Remove Duplicates, Consolidate, Goal Seek, Data Tables, Forecast Sheet, Group/Ungroup outlines, and Subtotal. Sort and filter respect header rows and formula results.
+- **Review**: Spelling (`F7`), Thesaurus (`Shift + F7`), Workbook Statistics, Check Accessibility with one-click fixes, Protect Sheet, Allow Edit Ranges, Protect Workbook, Translate, and Smart Lookup.
+- **View**: Normal, Page Break Preview, and Page Layout (the previews match PDF export), Custom Views, Zoom to Selection, Freeze Panes, Split, View Side by Side with synchronous scrolling, gridlines and formula bar toggles, and **Macros** (`Alt + F8`) that record formatting and entry steps (they cannot run code).
+- Find and replace, tables, hyperlinks, cell notes, and page orientation, margins, print area, and print gridlines for PDF/print output.
 
 ### Handy spreadsheet keys
 
@@ -183,7 +189,7 @@ Use `Ctrl/Cmd + P` or File → Print to open the system print dialog. Printing a
 
 ## Personalize Omnis
 
-Open **Settings** from the sidebar or the gear button. Sections appear in this order: Appearance, Updates & Version, Intelligence, Editor, Workspace.
+Open **Settings** from the sidebar or the gear button. Sections appear in this order: Appearance, Intelligence, Editor, Workspace (including Updates & Version and Privacy & Diagnostics).
 
 ### Appearance
 
@@ -206,6 +212,7 @@ Defaults applied when creating new files, with a **Reset to Defaults** button:
 
 **Settings → Workspace** controls startup and session protection, with its own **Reset to Defaults** button:
 
+- **Your Display Name**: the name that signs new comments and replies (Omnis Docs and Arithmos) and fills the **Document Info** author for files that have none. Leave it blank to sign comments as “You”.
 - **On Launch Behavior**: Show Start & Template Gallery (default), Reopen Last Session’s Tabs, or Start with a Blank Document.
 - **Default View & Canvas Zoom**: default Read/Edit mode for `.docx`/`.pdf`; default canvas zoom (Fit to Width, 100%, 110%).
 - **Autosave & Unsaved Tab Guards**: automatic session snapshots on/off, snapshot interval (15s/30s/1m), and **Confirm Before Closing Unsaved Tabs**.
@@ -231,7 +238,7 @@ Each tab remembers its own zoom, scroll position, cursor/cell, and last ribbon t
 
 ### Updates & Version
 
-Settings shows the current version (0.1.1 in this release) and a manual **Check Now** button that queries GitHub releases in the public releases repository `https://github.com/Maliseni1/omnis-releases` and links to a download when a newer release exists.
+**Settings → Workspace → Updates & Version** and **Help & Support** show the current version (1.0.0 in this release) and an interactive **Check for Updates** button backed by `electron-updater` and the public releases repository `https://github.com/Maliseni1/omnis-releases`. The button reflects live states: **Checking...**, **Omnis is up to date**, **Update vX.X.X available — Download**, **Downloading (45%)...**, and **Restart & Install**. Packaged builds also check 5 seconds after startup and download updates in the background; when finished, a bottom-right banner offers **Restart & Update Now** or **Later**. In unpackaged development builds the control reports **Development mode — updates disabled**.
 
 ## Tips and troubleshooting
 
@@ -241,12 +248,10 @@ Settings shows the current version (0.1.1 in this release) and a manual **Check 
 - **PDF controls hidden?** The PDF toolbar auto-hides after 2.5 seconds of inactivity; move the pointer over the viewer to bring it back.
 - **Export to PDF looks different from dark mode?** Paper output is intentionally always light. The dark page preview is a viewing aid, not an export theme.
 - **Where are my files and settings?** Files stay where you save them. Appearance, editor defaults, workspace preferences, vault metadata, and recovery snapshots live in local storage; AI secrets live encrypted in the app’s `userData/ai-config.json`; the anonymous telemetry install ID and on/off preference live in `userData/telemetry.json`.
-- **Need to report a bug or disable telemetry?** Use **Help & Support → Feedback & Bug Report** to email, copy, or open the public support board, and use **Settings → Workspace → Privacy & Diagnostics** to turn anonymous usage statistics off. For a self-hosted or custom analytics endpoint, set `OMNIS_ANALYTICS_URL` (add `OMNIS_APTABASE_APP_KEY` for Aptabase). Set `OMNIS_SUPPORT_URL` to point **Open Public Support Board** at your own tracker.
+- **Need to report a bug or disable telemetry?** Use **Help & Support → Feedback & Bug Report** to email, copy, or open the public support board, and use **Settings → Workspace → Privacy & Diagnostics** to turn anonymous usage statistics off. When enabled, Omnis reports `app_started` plus allowlisted `workspace_opened`, `template_used`, and `ai_action_run` milestones through the official Aptabase SDK using the built-in Omnis Aptabase project key (override with `APTABASE_APP_KEY` or `OMNIS_APTABASE_APP_KEY`), or `OMNIS_ANALYTICS_URL` for a self-hosted or custom analytics endpoint. Set `OMNIS_SUPPORT_URL` to point **Open Public Support Board** at your own tracker.
 
 ## Related documentation
 
 - [Keyboard Shortcuts](KEYBOARD_SHORTCUTS.md)
 - [Architecture](ARCHITECTURE.md)
-- [Desktop README](../apps/desktop/README.md)
-- [Build & Release](../apps/desktop/BUILD_INSTRUCTIONS.md)
 - [Changelog](../CHANGELOG.md)

@@ -1,6 +1,5 @@
 <div align="center">
   <img src="./docs/logo.png" alt="Omnis logo" width="112" />
-
   <h1>Omnis</h1>
   <p><em>An AI-native desktop office suite for Documents, Presentations, Omnis Arithmos Spreadsheets, and PDFs.</em></p>
 
@@ -31,10 +30,10 @@ Omnis is a cross-platform Electron desktop workspace for opening, editing, and e
 
 | Workspace | Formats | Highlights |
 | :--- | :--- | :--- |
-| **Omnis Docs** | `.docx` · `.rtf` · `.txt` · `.md` | Rich-text editing with named styles, tables, images, links, headers and footers, page setup, columns, watermarks, focus mode, and find & replace. |
-| **Omnis Slides** | `.pptx` | 16:9 and 4:3 stages, magnetic snap guides, 8-handle bounding boxes, layouts and themes, slide sorter, and a full-screen slideshow. |
-| **Omnis Arithmos** | `.xlsx` · `.xls` · `.csv` | Live formulas, conditional formatting, interactive charts, in-cell data validation, sort/filter, freeze panes, and print-ready export. |
-| **PDF Studio** | `.pdf` | Dynamic viewport scaling, page jumps, outline navigation, search, rotation, print, and clean PDF export. |
+| **Omnis Docs** | `.docx` · `.rtf` · `.txt` · `.md` | Rich-text editing with Insert, Design, Layout, References, Review (track changes), Draw (ink), and View ribbons: named styles, themes, tables, citations and table of contents, margin comments, page borders, Immersive Reader, and Document Info. |
+| **Omnis Slides** | `.pptx` | 16:9 and 4:3 stages, magnetic snap guides, 8-handle bounding boxes, shapes, tables, charts, transitions and animations, layouts and themes, Slide Master, slide sorter with sections, and a slideshow with presenter view, laser pointer, and ink. |
+| **Omnis Arithmos** | `.xlsx` · `.xls` · `.csv` | About 135 formula functions with cross-sheet references and defined names that update automatically on insert, delete, and sheet rename; PivotTables, sparklines, slicers, 13 chart types, Get & Transform data, Goal Seek and forecasting, spelling and accessibility checks, page layout views, split panes, and macros. |
+| **PDF Studio** | `.pdf` | Lazy page rendering, an auto-hiding reading bar with page jumps, zoom presets, outline navigation, search, rotation, print, and clean PDF export. |
 
 - **Ribbons that follow the file.** Document, presentation, spreadsheet, PDF, text, and Markdown workspaces each expose only the tools that make sense.
 - **Per-tab workspace state.** Undo/redo history, cursor, zoom, scroll position, and the last ribbon tab travel with each tab.
@@ -66,9 +65,10 @@ Keys are managed in **Settings → Intelligence**. The main process persists the
 - **AI custom templates** generate editable native documents, decks, and sheets from a prompt, with a local fallback when the provider is unavailable.
 - **Eight non-neon studio themes:** `Omnis Midnight`, `Obsidian`, `Nordic Slate`, `Graphite`, `Deep Pine`, `Warm Umber`, `Daylight Studio`, and `Warm Parchment`.
 - **Unified canvas-only zoom:** `Ctrl/Cmd + =`, `Ctrl/Cmd + -`, and `Ctrl/Cmd + 0` scale only the document page, slide stage, grid, or text canvas from 50% to 200%; `Ctrl/Cmd + wheel` does the same.
+- **Your Display Name:** set it in **Settings → Workspace** to sign new comments and fill the Document Info author; comments are signed “You” while it is blank.
 - **Personal defaults:** document font, size, line spacing, page size/margins, spreadsheet gridlines and recalculation, slide aspect ratio and theme, launch behavior, default view/zoom, snapshot interval, and unsaved-close confirmation.
 - **Help & Support:** the `?` sidebar button and **File → Help & Support** open Quick Start and Keyboard Shortcuts tabs, plus a Feedback & Bug Report composer with email, public support board, and copy-report actions backed by app/OS/theme/AI-mode diagnostics.
-- **Privacy-first telemetry:** optional anonymous `app_launched` startup ping (`{ installId, version, platform, arch }`) from a random local install ID, enabled by default and fully toggleable in **Settings → Workspace**. Configure a custom REST endpoint with `OMNIS_ANALYTICS_URL`, or Aptabase with `OMNIS_APTABASE_APP_KEY`; no files, paths, keys, or personal data are included.
+- **Privacy-first telemetry:** optional anonymous usage events through the official `@aptabase/electron` SDK (`app_started` plus allowlisted `workspace_opened`, `template_used`, and `ai_action_run` milestones), enabled by default and fully toggleable in **Settings → Workspace**. Configure or override the SDK app key with `APTABASE_APP_KEY` (or `OMNIS_APTABASE_APP_KEY`); the Omnis Aptabase project key is built in. Custom REST endpoints still work with `OMNIS_ANALYTICS_URL`. No file names, paths, contents, prompts, keys, or personal data are included.
 
 ### Gallery
 
@@ -127,10 +127,10 @@ omnis/
 | Styling | Tailwind CSS 4 + OverlayScrollbars |
 | Documents | Mammoth, html-to-docx, PptxGenJS, SheetJS, pdf-lib, pdf.js |
 | AI and dictation | `@xenova/transformers`, ONNX Runtime, Whisper |
-| Packaging | electron-builder 24 (Linux AppImage/`.deb`, Windows NSIS) |
+| Packaging & updates | electron-builder 24 (Linux AppImage/`.deb`, Windows NSIS) + electron-updater |
 | Workspace | pnpm 9 |
 
-- `electron/main.ts` owns window lifecycle, file dialogs and I/O, export, update checks, and AI/transcription IPC.
+- `electron/main.ts` owns window lifecycle, file dialogs and I/O, export, and AI/transcription IPC; `electron/updaterService.ts` owns electron-updater background/manual update checks.
 - `electron/preload.ts` exposes narrow `window.ipcRenderer`, `window.omnisAi`, `window.omnisApp`, and `window.omnisTelemetry` bridges with `contextIsolation` enabled and `nodeIntegration` disabled.
 - `src/App.tsx` orchestrates tabs, ribbons, workspace state, AI calls, dictation insertion, save, and export flows.
 - Viewers in `src/components/` render documents, presentations, spreadsheets, text, Markdown, and PDFs; `src/utils/` holds parsers, AI helpers, zoom, defaults, and session recovery.
@@ -198,7 +198,7 @@ pnpm --filter omnis-desktop dist:win
 - `Omnis Setup <version>.exe` — Windows NSIS installer (assisted, install directory selectable)
 - `linux-unpacked/` and `win-unpacked/` — unpacked application directories
 
-Packaged builds register `.docx`, `.pptx`, `.xlsx`, `.csv`, and `.pdf` file associations so double-clicking a document launches Omnis and opens it in a new tab. Release metadata targets the public releases repository `https://github.com/Maliseni1/omnis-releases` (`publish` in `apps/desktop/package.json`), not the private source repository; support links and update checks also point there, with `OMNIS_SUPPORT_URL` available as an environment override for the public support board URL.
+Packaged builds register `.docx`, `.pptx`, `.xlsx`, `.csv`, and `.pdf` file associations so double-clicking a document launches Omnis and opens it in a new tab. Release metadata targets the public releases repository `https://github.com/Maliseni1/omnis-releases` (`publish` in `apps/desktop/package.json`), not the private source repository; support links also point there, with `OMNIS_SUPPORT_URL` available as an environment override for the public support board URL. `electron-updater` is configured for the same GitHub Releases feed, checks for updates in the background 5 seconds after startup in packaged builds, auto-downloads them, and exposes manual **Check for Updates** / **Restart & Install** controls in Settings → Workspace and Help & Support. Unpackaged dev runs report `Development mode — updates disabled` instead of checking.
 
 <details>
 <summary>Linux packaging dependencies</summary>
@@ -219,10 +219,7 @@ Detailed documentation:
 | [User Guide](docs/USER_GUIDE.md) | Templates, AI setup, dictation, spreadsheets, export, and customization |
 | [Architecture](docs/ARCHITECTURE.md) | Process model, IPC bridge, Multi-Key Vault, Support modal, optional telemetry, state isolation, and zoom pipeline |
 | [Keyboard Shortcuts](docs/KEYBOARD_SHORTCUTS.md) | Working shortcuts by workspace |
-| [Desktop guide](apps/desktop/README.md) | Architecture, AI, dictation, settings, and feature reference |
-| [Build & release](apps/desktop/BUILD_INSTRUCTIONS.md) | Linux packaging, verification, local dictation packaging, and troubleshooting |
-| [Changelog](CHANGELOG.md) | Release highlights for 0.1.1 |
-| [Contributing](CONTRIBUTING.md) | Setup, code conventions, and PR guidelines |
+| [Changelog](CHANGELOG.md) | Release highlights for 1.0.0 |
 | [Screenshot guide](docs/screenshots/README.md) | Capture slots, filenames, and alt text |
 
 ### Supported formats
@@ -246,7 +243,7 @@ RTF and ODT files open through the document workspace.
 - Cloud keys can also be supplied through `OMNIS_AI_API_KEY` or `OMNIS_GEMINI_API_KEY`; local Ollama can be pointed at `OMNIS_LOCAL_AI_URL` and `OMNIS_LOCAL_AI_MODEL`.
 - Cloud provider defaults: Gemini `gemini-2.5-flash`, Claude `claude-sonnet-4-5`, OpenRouter `openrouter/free`, OpenAI `gpt-4o-mini`, and OpenCode Zen `deepseek-v4.1-flash-free`.
 - The local Ollama default is `http://localhost:11434` with `qwen2.5:3b`.
-- See the [desktop guide](apps/desktop/README.md#omnis-ai) for the full environment variable and dictation reference.
+- See the desktop guide for the full environment variable and dictation reference.
 
 ## Shortcuts
 
@@ -276,7 +273,7 @@ RTF and ODT files open through the document workspace.
 2. Keep changes focused and run the desktop checks.
 3. Open a pull request with testing notes and screenshots when the UI changes.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, conventions, and the full pre-PR checklist.
+See CONTRIBUTING.md for setup, conventions, and the full pre-PR checklist.
 
 CI runs lint and build on pushes to `main`, `feature/**`, and pull requests. Tagged releases (`v*`) build and publish Linux packages.
 

@@ -93,7 +93,15 @@ Applies to XLSX/XLS/CSV spreadsheets. Cell navigation shortcuts apply when the g
 | `Ctrl/Cmd + F` | Find |
 | `Ctrl/Cmd + H` | Replace |
 | `Ctrl/Cmd + K` | Insert link |
-| `F9` | Recalculate formulas manually when automatic recalculation is off |
+| `Ctrl/Cmd + Z` / `Ctrl/Cmd + Y` | Undo / redo |
+| `Ctrl/Cmd + D` | Fill down |
+| `Ctrl/Cmd + E` | Flash Fill |
+| ``Ctrl/Cmd + ` `` | Show Formulas |
+| `F9` | Calculate Now (recalculate formulas when calculation is Manual) |
+| `Shift + F9` | Calculate Sheet |
+| `F7` | Spelling |
+| `Shift + F7` | Thesaurus |
+| `Alt + F8` | Macros |
 | `Esc` | Cancel cell editing |
 
 ### While editing a cell
@@ -109,4 +117,3 @@ Applies to XLSX/XLS/CSV spreadsheets. Cell navigation shortcuts apply when the g
 ### Related
 
 - [User Guide](USER_GUIDE.md)
-- [Desktop README](../apps/desktop/README.md#keyboard-shortcuts)
