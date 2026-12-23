@@ -12,8 +12,8 @@ The root [README](../README.md) is the project landing page and quick start. Det
 
 ## Quick links
 
-- [Getting Started](../README.md#getting-started)
+- [Download & Install](../README.md#download--install)
 - [User Guide](../README.md#user-guide)
 - [Shortcuts](../README.md#shortcuts)
-- [Contributing](../README.md#contributing)
+- [Feedback & Support](../README.md#feedback--support)
 - [Changelog](../CHANGELOG.md)

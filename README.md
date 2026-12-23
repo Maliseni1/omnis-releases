@@ -8,13 +8,14 @@
     <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&amp;logo=react&amp;logoColor=0B1220" />
     <img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&amp;logo=typescript&amp;logoColor=white" />
     <img alt="Linux and Windows" src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-4B5563?style=flat-square" />
+    <a href="https://github.com/Maliseni1/omnis-releases/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Maliseni1/omnis-releases/total?style=flat-square" /></a>
     <img alt="Proprietary license" src="https://img.shields.io/badge/License-Proprietary-6B7280?style=flat-square" />
   </p>
 
   <p>
     <a href="#features">Features</a> ·
     <a href="#architecture">Architecture</a> ·
-    <a href="#getting-started">Getting Started</a> ·
+    <a href="#download--install">Download &amp; Install</a> ·
     <a href="#user-guide">User Guide</a> ·
     <a href="#shortcuts">Shortcuts</a>
   </p>
@@ -135,79 +136,48 @@ omnis/
 - `src/App.tsx` orchestrates tabs, ribbons, workspace state, AI calls, dictation insertion, save, and export flows.
 - Viewers in `src/components/` render documents, presentations, spreadsheets, text, Markdown, and PDFs; `src/utils/` holds parsers, AI helpers, zoom, defaults, and session recovery.
 
-## Getting Started
+## Download & Install
 
-### Prerequisites
+**[Download the latest Omnis release →](https://github.com/Maliseni1/omnis-releases/releases/latest)**
 
-- Node.js 20.19+ or 22.12+ (Vite 7 requirement; CI uses Node 20)
-- pnpm 9 (`packageManager` is `pnpm@9.0.0`)
-- Linux build dependencies if you plan to create AppImage or `.deb` packages
+Pick the file for your system from the **Assets** list on the release page:
 
-Install pnpm if needed:
+| System | File | Best for |
+| :--- | :--- | :--- |
+| Linux (any distribution) | `Omnis-<version>.AppImage` | A portable app with no installation |
+| Debian / Ubuntu | `omnis-desktop_<version>_amd64.deb` | A system install with an app-menu entry |
+| Windows 10 / 11 | `Omnis-Setup-<version>.exe` | The standard Windows installer |
 
-```bash
-npm install --global pnpm@9.0.0
-```
+All downloads are for 64-bit (x64) computers.
 
-### Install
-
-```bash
-git clone https://github.com/maliseni1/omnis.git
-cd omnis
-pnpm install
-```
-
-> [!IMPORTANT]
-> Omnis is a pnpm workspace. `npm install` at the repository root does not install the `apps/*` or `packages/*` workspaces. Use the pnpm commands below; the installer scripts (`dist:linux` and `dist:win`) live in `apps/desktop/package.json` and are run with `pnpm --filter omnis-desktop`.
-
-### Run in development
+### Linux: AppImage
 
 ```bash
-pnpm --filter omnis-desktop dev
+chmod +x Omnis-*.AppImage
+./Omnis-*.AppImage
 ```
 
-Vite serves the renderer at `http://localhost:5173/` by default, and Electron loads it automatically. `pnpm dev` from the root runs the same task through Turborepo.
+If the AppImage won't start, your system may need FUSE 2: install `libfuse2` on Debian/Ubuntu, or `fuse2` on Arch.
 
-### Build and verify
+### Linux: Debian / Ubuntu
 
 ```bash
-pnpm --filter omnis-desktop lint
-pnpm --filter omnis-desktop test
-pnpm --filter omnis-desktop build
+sudo apt install ./omnis-desktop_*_amd64.deb
 ```
 
-Workspace-wide checks are also available:
+Then open **Omnis** from your app menu, or run `omnis` in a terminal.
 
-```bash
-pnpm lint
-pnpm check-types
-pnpm build
-```
+### Windows
 
-### Package installers
+1. Download `Omnis-Setup-<version>.exe` and double-click it.
+2. Follow the installer. You can choose the install folder, and it adds Desktop and Start Menu shortcuts.
+3. The installer isn't code-signed yet, so Windows SmartScreen may warn you. Click **More info → Run anyway**.
 
-```bash
-pnpm --filter omnis-desktop dist:linux
-pnpm --filter omnis-desktop dist:win
-```
+### After installing
 
-`pnpm --filter omnis-desktop dist` remains an alias for the Linux build. Artifacts are written to `apps/desktop/release/`:
-
-- `Omnis-<version>.AppImage` — portable Linux executable
-- `omnis-desktop_<version>_amd64.deb` — Debian/Ubuntu package
-- `Omnis Setup <version>.exe` — Windows NSIS installer (assisted, install directory selectable)
-- `linux-unpacked/` and `win-unpacked/` — unpacked application directories
-
-Packaged builds register `.docx`, `.pptx`, `.xlsx`, `.csv`, and `.pdf` file associations so double-clicking a document launches Omnis and opens it in a new tab. Release metadata targets the public releases repository `https://github.com/Maliseni1/omnis-releases` (`publish` in `apps/desktop/package.json`), not the private source repository; support links also point there, with `OMNIS_SUPPORT_URL` available as an environment override for the public support board URL. `electron-updater` is configured for the same GitHub Releases feed, checks for updates in the background 5 seconds after startup in packaged builds, auto-downloads them, and exposes manual **Check for Updates** / **Restart & Install** controls in Settings → Workspace and Help & Support. Unpackaged dev runs report `Development mode — updates disabled` instead of checking.
-
-<details>
-<summary>Linux packaging dependencies</summary>
-
-```bash
-sudo apt-get install -y libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 libatspi2.0-0 libuuid1 libappindicator3-1 libsecret-1-0
-```
-
-</details>
+- Omnis opens `.docx`, `.pptx`, `.xlsx`, `.csv`, and `.pdf` files: double-click one to open it in a new tab.
+- **Updates are automatic.** Omnis checks for new versions in the background and offers **Restart & Update Now** when one is ready. You can also check from **Settings → Workspace → Updates & Version**.
+- No account is needed. Your files stay on your device unless you choose a cloud AI provider.
 
 ## User Guide
 
@@ -267,15 +237,11 @@ RTF and ODT files open through the document workspace.
 | `Esc` | Exit the slide show or cancel an AI edit animation |
 | `Arrows`, `Space`, `Page Up/Down` | Navigate slides in presentation mode |
 
-## Contributing
+## Feedback & Support
 
-1. Branch from `main`: `git switch -c feature/my-change`.
-2. Keep changes focused and run the desktop checks.
-3. Open a pull request with testing notes and screenshots when the UI changes.
-
-See CONTRIBUTING.md for setup, conventions, and the full pre-PR checklist.
-
-CI runs lint and build on pushes to `main`, `feature/**`, and pull requests. Tagged releases (`v*`) build and publish Linux packages.
+- **In the app:** open **Help & Support** (the `?` button in the sidebar) and use **Feedback & Bug Report** to email the team or copy a report with system details.
+- **On GitHub:** [open an issue](https://github.com/Maliseni1/omnis-releases/issues) to report a bug or suggest a feature.
+- **Release history:** see the [Changelog](CHANGELOG.md) and the [Releases page](https://github.com/Maliseni1/omnis-releases/releases).
 
 ## License
 
