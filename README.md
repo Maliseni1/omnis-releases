@@ -152,7 +152,13 @@ This downloads the latest installer, checks its checksum and starts it.
 
 ### Arch Linux & Omarchy
 
-**From the `[chizalabs]` pacman repository** (recommended: `pacman -Syu` keeps Omnis updated). Add this to the end of `/etc/pacman.conf`:
+```bash
+curl -fsSL https://chizalabs.com/arch.sh | sh
+```
+
+This adds the `[chizalabs]` pacman repository to `/etc/pacman.conf` (only if it isn't there yet, with a backup) and installs `omnis-bin`. From then on, `sudo pacman -Syu` keeps Omnis updated with the rest of your system.
+
+**To set up the repository by hand**, add this to the end of `/etc/pacman.conf`:
 
 ```ini
 [chizalabs]
