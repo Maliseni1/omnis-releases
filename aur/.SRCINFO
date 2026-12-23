@@ -1,0 +1,26 @@
+pkgbase = omnis-bin
+	pkgdesc = Universal file ecosystem: open and edit documents, presentations, spreadsheets and PDFs
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/Maliseni1/omnis-releases
+	arch = x86_64
+	license = LicenseRef-Proprietary
+	depends = gtk3
+	depends = nss
+	depends = alsa-lib
+	optdepends = libnotify: desktop notifications
+	optdepends = libappindicator-gtk3: tray icon support
+	optdepends = xdg-utils: open links and files in other apps
+	provides = omnis
+	conflicts = omnis
+	noextract = Omnis-1.0.0.AppImage
+	options = !strip
+	options = !debug
+	source = Omnis-1.0.0.AppImage::https://github.com/Maliseni1/omnis-releases/releases/download/v1.0.0/Omnis-1.0.0.AppImage
+	source = omnis-1.0.0-logo.png::https://raw.githubusercontent.com/Maliseni1/omnis-releases/v1.0.0/docs/logo.png
+	source = LICENSE
+	sha256sums = 0e95be9af89780702b0c62ddf22cf82699e784045e44f6619375a04d4f985c3e
+	sha256sums = 8d950a55f718cb2c4fdd86d9c87618d4ef30a934b11eb2ff047bc1b3fce77336
+	sha256sums = 4b9e05379364f983b3c2dba20c4f3b7cd2a711370e873e52692d51eb88d50b41
+
+pkgname = omnis-bin

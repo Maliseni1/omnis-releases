@@ -1,0 +1,16 @@
+Omnis
+Copyright (c) 2025-2026 Chiza Labs. All rights reserved.
+
+Omnis is proprietary software. It is licensed, not sold. You may install
+and use it, but you may not copy, modify, distribute, sublicense,
+reverse engineer, decompile or disassemble it, except as expressly
+permitted by Chiza Labs in writing or as allowed by applicable law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL CHIZA LABS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Omnis bundles Electron and Chromium, which are distributed under their own
+open-source licenses, installed alongside this file.
+
+Contact: https://chizalabs.com

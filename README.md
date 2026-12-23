@@ -132,6 +132,52 @@ Omnis is built local-first: it works without an account, and nothing leaves your
 
 ## Download & Install
 
+### One-command install
+
+**Linux** (any distribution, x86_64):
+
+```bash
+curl -fsSL https://chizalabs.com/install.sh | sh
+```
+
+This installs the latest AppImage to `~/.local/bin/omnis`, adds Omnis to your app menu as the handler for `.docx`, `.pptx`, `.xlsx`, `.csv` and `.pdf` files, and puts `~/.local/bin` on your `PATH`. It needs no `sudo`. Run it again to update, or add `-s -- --uninstall` after `sh` to remove Omnis.
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://chizalabs.com/install.ps1 | iex
+```
+
+This downloads the latest installer, checks its checksum and starts it.
+
+### Arch Linux & Omarchy
+
+**From the `[chizalabs]` pacman repository** (recommended: `pacman -Syu` keeps Omnis updated). Add this to the end of `/etc/pacman.conf`:
+
+```ini
+[chizalabs]
+SigLevel = Optional TrustAll
+Server = https://github.com/Maliseni1/arch-repo/releases/download/$arch
+```
+
+Then install:
+
+```bash
+sudo pacman -Sy omnis-bin
+```
+
+**Or build the package yourself** from the PKGBUILD in this repository:
+
+```bash
+git clone https://github.com/Maliseni1/omnis-releases.git
+cd omnis-releases/aur
+makepkg -si
+```
+
+Arch packages install Omnis to `/opt/omnis` and don't need FUSE. They're updated through pacman, not by the in-app updater.
+
+### Manual download
+
 **[Download the latest Omnis release →](https://github.com/Maliseni1/omnis-releases/releases/latest)**
 
 Pick the file for your system from the **Assets** list on the release page:
@@ -144,7 +190,7 @@ Pick the file for your system from the **Assets** list on the release page:
 
 All downloads are for 64-bit (x64) computers.
 
-### Linux: AppImage
+#### Linux: AppImage
 
 ```bash
 chmod +x Omnis-*.AppImage
@@ -153,7 +199,7 @@ chmod +x Omnis-*.AppImage
 
 If the AppImage won't start, your system may need FUSE 2: install `libfuse2` on Debian/Ubuntu, or `fuse2` on Arch.
 
-### Linux: Debian / Ubuntu
+#### Linux: Debian / Ubuntu
 
 ```bash
 sudo apt install ./omnis-desktop_*_amd64.deb
@@ -161,7 +207,7 @@ sudo apt install ./omnis-desktop_*_amd64.deb
 
 Then open **Omnis** from your app menu, or run `omnis` in a terminal.
 
-### Windows
+#### Windows
 
 1. Download `Omnis-Setup-<version>.exe` and double-click it.
 2. Follow the installer. You can choose the install folder, and it adds Desktop and Start Menu shortcuts.
@@ -170,7 +216,7 @@ Then open **Omnis** from your app menu, or run `omnis` in a terminal.
 ### After installing
 
 - Omnis opens `.docx`, `.pptx`, `.xlsx`, `.csv`, and `.pdf` files: double-click one to open it in a new tab.
-- **Updates are automatic.** Omnis checks for new versions in the background and offers **Restart & Update Now** when one is ready. You can also check from **Settings → Workspace → Updates & Version**.
+- **Updates are automatic** (except for Arch packages, which pacman updates). Omnis checks for new versions in the background and offers **Restart & Update Now** when one is ready. You can also check from **Settings → Workspace → Updates & Version**.
 - No account is needed. Your files stay on your device unless you choose a cloud AI provider.
 
 ## User Guide

@@ -1,0 +1,77 @@
+# Maintainer: Maliseni Chavula <maliseni@chizalabs.com>
+
+pkgname=omnis-bin
+_pkgname=omnis
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='Universal file ecosystem: open and edit documents, presentations, spreadsheets and PDFs'
+arch=('x86_64')
+url='https://github.com/Maliseni1/omnis-releases'
+license=('LicenseRef-Proprietary')
+depends=('gtk3' 'nss' 'alsa-lib')
+optdepends=('libnotify: desktop notifications'
+            'libappindicator-gtk3: tray icon support'
+            'xdg-utils: open links and files in other apps')
+provides=("${_pkgname}")
+conflicts=("${_pkgname}")
+options=('!strip' '!debug')
+noextract=("Omnis-${pkgver}.AppImage")
+source=("Omnis-${pkgver}.AppImage::${url}/releases/download/v${pkgver}/Omnis-${pkgver}.AppImage"
+        "${_pkgname}-${pkgver}-logo.png::https://raw.githubusercontent.com/Maliseni1/omnis-releases/v${pkgver}/docs/logo.png"
+        'LICENSE')
+sha256sums=('0e95be9af89780702b0c62ddf22cf82699e784045e44f6619375a04d4f985c3e'
+            '8d950a55f718cb2c4fdd86d9c87618d4ef30a934b11eb2ff047bc1b3fce77336'
+            '4b9e05379364f983b3c2dba20c4f3b7cd2a711370e873e52692d51eb88d50b41')
+
+prepare() {
+  cd "${srcdir}"
+  rm -rf squashfs-root
+  chmod +x "Omnis-${pkgver}.AppImage"
+  # Unpacks without FUSE.
+  "./Omnis-${pkgver}.AppImage" --appimage-extract >/dev/null
+  # AppImages unpack with a 0700 top folder.
+  chmod -R u=rwX,go=rX squashfs-root
+}
+
+package() {
+  cd "${srcdir}/squashfs-root"
+
+  # Electron app into /opt/omnis. Leave out the AppImage launcher, its
+  # embedded desktop entry and the libraries it bundles for other distros
+  # (Arch ships its own).
+  install -dm755 "${pkgdir}/opt/${_pkgname}"
+  cp -a --no-preserve=ownership . "${pkgdir}/opt/${_pkgname}/"
+  rm -rf "${pkgdir}/opt/${_pkgname}/"{AppRun,omnis.desktop,omnis.png,.DirIcon,usr}
+
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -sf "/opt/${_pkgname}/${_pkgname}" "${pkgdir}/usr/bin/${_pkgname}"
+
+  # Icons from the app image, in their real sizes; logo.png as the pixmap.
+  for size in 128x128 256x256 512x512; do
+    install -Dm644 "usr/share/icons/hicolor/${size}/apps/${_pkgname}.png" \
+      "${pkgdir}/usr/share/icons/hicolor/${size}/apps/${_pkgname}.png"
+  done
+  install -Dm644 "${srcdir}/${_pkgname}-${pkgver}-logo.png" \
+    "${pkgdir}/usr/share/pixmaps/${_pkgname}.png"
+
+  install -Dm644 /dev/stdin "${pkgdir}/usr/share/applications/${_pkgname}.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Omnis
+GenericName=Office Suite
+Comment=Open and edit documents, presentations, spreadsheets and PDFs
+Exec=/usr/bin/${_pkgname} %U
+TryExec=/usr/bin/${_pkgname}
+Icon=${_pkgname}
+Terminal=false
+Categories=Office;WordProcessor;Spreadsheet;Presentation;
+MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;text/csv;application/pdf;
+Keywords=docx;pptx;xlsx;csv;pdf;office;document;spreadsheet;presentation;
+StartupWMClass=Omnis
+StartupNotify=true
+DESKTOP
+
+  install -Dm644 "${srcdir}/LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 LICENSE.electron.txt "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE.electron.txt"
+  install -Dm644 LICENSES.chromium.html "${pkgdir}/usr/share/licenses/${pkgname}/LICENSES.chromium.html"
+}
